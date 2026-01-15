@@ -1,17 +1,18 @@
 package com.example.travelbuddy.data.remote
 
-import com.example.travelbuddy.data.local.entity.UserEntity
+import com.example.travelbuddy.data.remote.model.LoginRequest
+import com.example.travelbuddy.data.remote.model.TokenResponse
+import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.POST
 
 interface ApiService {
 
-    // Rota para Login
-    // Envia um MAP (JSON) com email/password e recebe um UserEntity se tiver sucesso
+    // Pedido de Login
     @POST("auth/login")
-    suspend fun login(@Body credentials: Map<String, String>): UserEntity?
+    fun login(@Body request: LoginRequest): Call<TokenResponse>
 
-    // Rota para Registar
+    // Pedido de Registo
     @POST("auth/register")
-    suspend fun register(@Body user: UserEntity): UserEntity?
+    fun register(@Body request: LoginRequest): Call<TokenResponse>
 }

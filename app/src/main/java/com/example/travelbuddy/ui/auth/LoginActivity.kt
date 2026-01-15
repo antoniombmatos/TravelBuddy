@@ -1,14 +1,18 @@
 package com.example.travelbuddy.ui.auth
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.lifecycleScope
 import com.example.travelbuddy.MainActivity
 import com.example.travelbuddy.data.remote.RetrofitClient
+import com.example.travelbuddy.data.remote.model.LoginRequest
+import com.example.travelbuddy.data.remote.model.TokenResponse
 import com.example.travelbuddy.databinding.ActivityLoginBinding
-import kotlinx.coroutines.launch
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
 class LoginActivity : AppCompatActivity() {
 
@@ -23,54 +27,74 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        // Botão de Entrar
+        // BOTÃO ENTRAR
         binding.btnLogin.setOnClickListener {
             val email = binding.etEmail.text.toString().trim()
-            val password = binding.etPassword.text.toString().trim()
+            val pass = binding.etPassword.text.toString().trim()
 
-            // 1. Validação de Dados (Requisito Obrigatório)
-            if (email.isEmpty() || password.isEmpty()) {
+            if (email.isNotEmpty() && pass.isNotEmpty()) {
+                performLogin(email, pass)
+            } else {
                 Toast.makeText(this, "Preenche todos os campos!", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
             }
-
-            // 2. Autenticação via API (Retrofit)
-            performLogin(email, password)
         }
 
-        // Link para "Registar" (Por enquanto apenas avisa)
+        // LINK DE REGISTAR (Cria conta automaticamente para testar)
         binding.tvRegister.setOnClickListener {
-            Toast.makeText(this, "Funcionalidade de Registo em breve!", Toast.LENGTH_SHORT).show()
+            val email = binding.etEmail.text.toString().trim()
+            val pass = binding.etPassword.text.toString().trim()
+
+            if (email.isNotEmpty() && pass.isNotEmpty()) {
+                performRegister(email, pass)
+            } else {
+                Toast.makeText(this, "Escreve um email e pass para criar conta!", Toast.LENGTH_LONG).show()
+            }
         }
     }
 
     private fun performLogin(email: String, pass: String) {
-        // Usamos lifecycleScope para fazer o pedido em background (Coroutines)
-        lifecycleScope.launch {
-            try {
-                // Cria o JSON para enviar
-                val credentials = mapOf("email" to email, "password" to pass)
+        val request = LoginRequest(email, pass)
 
-                // CHAMA O SERVIDOR (O teu Python)
-                val response = RetrofitClient.apiService.login(credentials)
+        RetrofitClient.apiService.login(request).enqueue(object : Callback<TokenResponse> {
+            override fun onResponse(call: Call<TokenResponse>, response: Response<TokenResponse>) {
+                if (response.isSuccessful && response.body()?.token != null) {
+                    val token = response.body()!!.token
 
-                if (response != null) {
-                    // SUCESSO!
-                    Toast.makeText(this@LoginActivity, "Bem-vindo, ${response.name}!", Toast.LENGTH_LONG).show()
+                    // GUARDAR TOKEN (Sessão)
+                    val prefs = getSharedPreferences("SessaoTravelBuddy", Context.MODE_PRIVATE)
+                    prefs.edit().putString("TOKEN", token).apply()
 
-                    // Vai para o ecrã principal
-                    val intent = Intent(this@LoginActivity, MainActivity::class.java)
-                    startActivity(intent)
-                    finish() // Fecha o Login para não poder voltar atrás
+                    Toast.makeText(this@LoginActivity, "Bem-vindo!", Toast.LENGTH_SHORT).show()
+
+                    // Avançar para a Home
+                    startActivity(Intent(this@LoginActivity, MainActivity::class.java))
+                    finish()
                 } else {
-                    Toast.makeText(this@LoginActivity, "Login falhou.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@LoginActivity, "Login falhou: Credenciais erradas", Toast.LENGTH_SHORT).show()
                 }
-
-            } catch (e: Exception) {
-                // ERRO DE REDE (Servidor desligado ou IP errado)
-                Toast.makeText(this@LoginActivity, "Erro de conexão: ${e.message}", Toast.LENGTH_LONG).show()
-                e.printStackTrace()
             }
-        }
+
+            override fun onFailure(call: Call<TokenResponse>, t: Throwable) {
+                Toast.makeText(this@LoginActivity, "Erro de ligação: ${t.message}", Toast.LENGTH_SHORT).show()
+            }
+        })
+    }
+
+    private fun performRegister(email: String, pass: String) {
+        val request = LoginRequest(email, pass)
+
+        RetrofitClient.apiService.register(request).enqueue(object : Callback<TokenResponse> {
+            override fun onResponse(call: Call<TokenResponse>, response: Response<TokenResponse>) {
+                if (response.isSuccessful) {
+                    Toast.makeText(this@LoginActivity, "Conta criada! Agora faz Login.", Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(this@LoginActivity, "Erro: Esse email já existe?", Toast.LENGTH_SHORT).show()
+                }
+            }
+
+            override fun onFailure(call: Call<TokenResponse>, t: Throwable) {
+                Toast.makeText(this@LoginActivity, "Erro de rede", Toast.LENGTH_SHORT).show()
+            }
+        })
     }
 }
