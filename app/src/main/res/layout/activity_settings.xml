@@ -28,4 +28,18 @@
         android:layout_height="wrap_content"
         app:menu="@menu/bottom_nav_menu" />
 
+    <Button
+        android:id="@+id/btnCredits"
+        android:text="Sobre / Créditos"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <Button
+        android:id="@+id/btnLogout"
+        android:text="Terminar Sessão"
+        android:backgroundTint="#FF0000"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"/>
+
 </LinearLayout>

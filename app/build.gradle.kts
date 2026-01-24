@@ -6,14 +6,14 @@ plugins {
 
 android {
     namespace = "com.example.travelbuddy"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.telmo.travelbuddy"
         minSdk = 26
-        targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        targetSdk = 35
+        versionCode = 2
+        versionName = "1.1"
     }
 
     compileOptions {
@@ -44,6 +44,8 @@ dependencies {
     // Room (Base de Dados Local)
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
+    implementation(libs.androidx.activity)
+    implementation(libs.androidx.constraintlayout)
     kapt("androidx.room:room-compiler:2.6.1")
 
     // Retrofit (API REST)
