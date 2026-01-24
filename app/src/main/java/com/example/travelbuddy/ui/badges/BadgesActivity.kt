@@ -27,12 +27,11 @@ class BadgesActivity : AppCompatActivity() {
         val recyclerView = findViewById<RecyclerView>(R.id.badgesRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(this)
 
-        // 1. LER TOKEN (Igual ao que gravaste no LoginActivity)
+        // Ler Token das SharedPreferences "SessaoTravelBuddy"
         val sharedPref = getSharedPreferences("SessaoTravelBuddy", Context.MODE_PRIVATE)
         val token = sharedPref.getString("TOKEN", null)
 
         if (token != null) {
-            // Envia "Bearer token" porque a API espera o split
             fetchBadges(recyclerView, "Bearer $token")
         } else {
             Toast.makeText(this, "Erro: Não estás logado!", Toast.LENGTH_SHORT).show()
@@ -42,17 +41,15 @@ class BadgesActivity : AppCompatActivity() {
     }
 
     private fun fetchBadges(recyclerView: RecyclerView, token: String) {
-        // Chama a API passando o Token no Header
         RetrofitClient.apiService.getBadges(token).enqueue(object : Callback<List<BadgeDto>> {
             override fun onResponse(call: Call<List<BadgeDto>>, response: Response<List<BadgeDto>>) {
                 if (response.isSuccessful) {
                     val badges = response.body() ?: emptyList()
-                    recyclerView.adapter = BadgesAdapter(badges)
+                    recyclerView.adapter = BadgesAdapter(badges) // Certifica-te que tens a classe BadgesAdapter criada
                 } else {
-                    Toast.makeText(this@BadgesActivity, "Erro: ${response.code()}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@BadgesActivity, "Erro ao carregar: ${response.code()}", Toast.LENGTH_SHORT).show()
                 }
             }
-
             override fun onFailure(call: Call<List<BadgeDto>>, t: Throwable) {
                 Toast.makeText(this@BadgesActivity, "Erro rede: ${t.message}", Toast.LENGTH_SHORT).show()
             }
@@ -63,26 +60,23 @@ class BadgesActivity : AppCompatActivity() {
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNavigation)
         bottomNav.selectedItemId = R.id.nav_badges
 
-        bottomNav.setOnItemSelectedListener {
-            when (it.itemId) {
-                R.id.nav_home -> {
-                    startActivity(Intent(this, MainActivity::class.java))
-                    overridePendingTransition(0,0)
-                    true
-                }
-                R.id.nav_countries -> {
-                    startActivity(Intent(this, CountriesActivity::class.java))
-                    overridePendingTransition(0,0)
-                    true
-                }
-                R.id.nav_badges -> true
-                R.id.nav_settings -> {
-                    startActivity(Intent(this, SettingsActivity::class.java))
-                    overridePendingTransition(0,0)
-                    true
-                }
-                else -> false
+        bottomNav.setOnItemSelectedListener { item ->
+            if (item.itemId == R.id.nav_badges) return@setOnItemSelectedListener true
+
+            val intent = when (item.itemId) {
+                R.id.nav_home -> Intent(this, MainActivity::class.java)
+                R.id.nav_countries -> Intent(this, CountriesActivity::class.java)
+                R.id.nav_settings -> Intent(this, SettingsActivity::class.java)
+                else -> null
             }
+
+            if (intent != null) {
+                intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+                startActivity(intent)
+                overridePendingTransition(0,0)
+                finish()
+            }
+            true
         }
     }
 }

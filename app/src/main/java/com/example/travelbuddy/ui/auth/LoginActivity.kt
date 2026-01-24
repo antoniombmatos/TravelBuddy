@@ -2,15 +2,14 @@ package com.example.travelbuddy.ui.auth
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.example.travelbuddy.MainActivity
 import com.example.travelbuddy.data.remote.RetrofitClient
 import com.example.travelbuddy.data.remote.model.LoginRequest
 import com.example.travelbuddy.data.remote.model.TokenResponse
 import com.example.travelbuddy.databinding.ActivityLoginBinding
+import com.example.travelbuddy.ui.home.MainActivity
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -18,7 +17,7 @@ import retrofit2.Response
 class LoginActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityLoginBinding
-    private var isLoginMode = true // Variável para controlar se estamos a Entrar ou Registar
+    private var isLoginMode = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,11 +25,10 @@ class LoginActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         setupListeners()
-        updateUI() // Define o texto inicial
+        updateUI()
     }
 
     private fun setupListeners() {
-        // 1. O BOTÃO GRANDE (Faz a ação dependendo do modo)
         binding.btnLogin.setOnClickListener {
             val email = binding.etEmail.text.toString().trim()
             val pass = binding.etPassword.text.toString().trim()
@@ -46,14 +44,12 @@ class LoginActivity : AppCompatActivity() {
             }
         }
 
-        // 2. O TEXTO PEQUENO (Alterna entre Login e Registo)
         binding.tvRegister.setOnClickListener {
-            isLoginMode = !isLoginMode // Inverte o modo (True vira False e vice-versa)
+            isLoginMode = !isLoginMode
             updateUI()
         }
     }
 
-    // Atualiza os textos do ecrã para o utilizador perceber o que está a fazer
     private fun updateUI() {
         if (isLoginMode) {
             binding.btnLogin.text = "Entrar"
@@ -70,6 +66,8 @@ class LoginActivity : AppCompatActivity() {
             override fun onResponse(call: Call<TokenResponse>, response: Response<TokenResponse>) {
                 if (response.isSuccessful && response.body()?.token != null) {
                     val token = response.body()!!.token
+
+                    // Guardar Token (Importante: Nome igual ao usado nos Badges)
                     getSharedPreferences("SessaoTravelBuddy", Context.MODE_PRIVATE)
                         .edit().putString("TOKEN", token).apply()
 
@@ -81,7 +79,7 @@ class LoginActivity : AppCompatActivity() {
                 }
             }
             override fun onFailure(call: Call<TokenResponse>, t: Throwable) {
-                Toast.makeText(this@LoginActivity, "Erro de ligação.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@LoginActivity, "Erro de ligação: ${t.message}", Toast.LENGTH_SHORT).show()
             }
         })
     }
@@ -91,18 +89,16 @@ class LoginActivity : AppCompatActivity() {
         RetrofitClient.apiService.register(request).enqueue(object : Callback<TokenResponse> {
             override fun onResponse(call: Call<TokenResponse>, response: Response<TokenResponse>) {
                 if (response.isSuccessful) {
-                    // SUCESSO! Agora volta para o modo Login para ele entrar
                     Toast.makeText(this@LoginActivity, "Conta criada! Podes entrar.", Toast.LENGTH_LONG).show()
                     isLoginMode = true
                     updateUI()
-                    // Opcional: Limpar a password
                     binding.etPassword.setText("")
                 } else {
                     Toast.makeText(this@LoginActivity, "Erro: Este email já existe?", Toast.LENGTH_SHORT).show()
                 }
             }
             override fun onFailure(call: Call<TokenResponse>, t: Throwable) {
-                Toast.makeText(this@LoginActivity, "Erro de rede.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@LoginActivity, "Erro de rede: ${t.message}", Toast.LENGTH_SHORT).show()
             }
         })
     }

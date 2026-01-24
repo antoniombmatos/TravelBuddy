@@ -6,7 +6,7 @@ import android.os.Bundle
 import android.widget.Button
 import androidx.appcompat.app.AppCompatActivity
 import com.example.travelbuddy.R
-import com.example.travelbuddy.ui.CreditsActivity // Cria esta Activity como falámos antes
+import com.example.travelbuddy.ui.CreditsActivity
 import com.example.travelbuddy.ui.auth.LoginActivity
 import com.example.travelbuddy.ui.badges.BadgesActivity
 import com.example.travelbuddy.ui.countries.CountriesActivity
@@ -19,41 +19,50 @@ class SettingsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
 
-        // Botões
+        // Botão Créditos
         findViewById<Button>(R.id.btnCredits).setOnClickListener {
             startActivity(Intent(this, CreditsActivity::class.java))
         }
 
+        // Botão Logout
         findViewById<Button>(R.id.btnLogout).setOnClickListener {
-            // 1. Limpar o Token (SharedPreferences)
-            val sharedPref = getSharedPreferences("TravelBuddyPrefs", Context.MODE_PRIVATE)
+            // CORREÇÃO: Usar o mesmo nome de ficheiro que o Login ("SessaoTravelBuddy")
+            val sharedPref = getSharedPreferences("SessaoTravelBuddy", Context.MODE_PRIVATE)
             with(sharedPref.edit()) {
-                clear() // Apaga tudo (token, email, etc)
+                clear() // Apaga token e dados
                 apply()
             }
 
-            // 2. Voltar ao Login e impedir voltar atrás
             val intent = Intent(this, LoginActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)
             finish()
         }
 
-        // Navegação (Mantém a lógica que tinhas, está boa)
         setupBottomNav()
     }
 
     private fun setupBottomNav() {
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNavigation)
         bottomNav.selectedItemId = R.id.nav_settings
-        bottomNav.setOnItemSelectedListener {
-            when (it.itemId) {
-                R.id.nav_home -> { startActivity(Intent(this, MainActivity::class.java)); overridePendingTransition(0,0); true }
-                R.id.nav_countries -> { startActivity(Intent(this, CountriesActivity::class.java)); overridePendingTransition(0,0); true }
-                R.id.nav_badges -> { startActivity(Intent(this, BadgesActivity::class.java)); overridePendingTransition(0,0); true }
-                R.id.nav_settings -> true
-                else -> false
+
+        bottomNav.setOnItemSelectedListener { item ->
+            if (item.itemId == R.id.nav_settings) return@setOnItemSelectedListener true
+
+            val intent = when (item.itemId) {
+                R.id.nav_home -> Intent(this, MainActivity::class.java)
+                R.id.nav_countries -> Intent(this, CountriesActivity::class.java)
+                R.id.nav_badges -> Intent(this, BadgesActivity::class.java)
+                else -> null
             }
+
+            if (intent != null) {
+                intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+                startActivity(intent)
+                overridePendingTransition(0,0)
+                finish()
+            }
+            true
         }
     }
 }

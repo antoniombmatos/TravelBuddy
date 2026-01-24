@@ -18,9 +18,13 @@ interface ApiService {
     @POST("auth/register")
     fun register(@Body request: LoginRequest): Call<TokenResponse>
 
-    // Nova rota para ir buscar a lista à tua BD
+    // Atualizado: Aceita token (opcional) para ver visitados
     @GET("countries")
-    fun getCountries(): Call<List<CountryDto>>
+    fun getCountries(@Header("Authorization") token: String?): Call<List<CountryDto>>
+
+    // Novo: Marcar país como visitado
+    @POST("countries/visit")
+    fun visitCountry(@Header("Authorization") token: String, @Body body: Map<String, Int>): Call<Void>
 
     @GET("badges")
     fun getBadges(@Header("Authorization") token: String): Call<List<BadgeDto>>

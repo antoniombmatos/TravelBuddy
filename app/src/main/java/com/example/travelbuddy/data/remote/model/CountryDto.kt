@@ -5,11 +5,12 @@ import com.google.gson.annotations.SerializedName
 data class CountryDto(
     val id: Int,
     val name: String,
-    @SerializedName("flag_url") val flagUrl: String, // O SerializedName mapeia o snake_case do Python para camelCase do Kotlin
-    val description: String?
+    @SerializedName("flag_url") val flagUrl: String,
+    val description: String?,
+    @SerializedName("is_visited") val isVisited: Boolean? = false // Novo campo
 ) {
-    // Para facilitar mostrar na lista simples, se usares ArrayAdapter padrão
     override fun toString(): String {
-        return name
+        // Mostra um visto se já foi visitado
+        return if (isVisited == true) "✅ $name (Visitado)" else "✈️ $name"
     }
 }

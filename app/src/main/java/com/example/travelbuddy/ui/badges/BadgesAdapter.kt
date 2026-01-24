@@ -29,11 +29,15 @@ class BadgesAdapter(private val badges: List<BadgeDto>) : RecyclerView.Adapter<B
     override fun onBindViewHolder(holder: BadgeViewHolder, position: Int) {
         val badge = badges[position]
 
-        holder.name.text = badge.name
-        holder.desc.text = badge.description
+        // Usamos "?:" para dizer "Se for null, escreve Texto Vazio"
+        holder.name.text = badge.name ?: "Medalha"
+        holder.desc.text = badge.description ?: "Sem descrição"
 
-        if (badge.isUnlocked) {
-            // DESBLOQUEADO (Vencedor!)
+        // Usamos a nossa função segura
+        val unlocked = badge.isUnlockedSafe()
+
+        if (unlocked) {
+            // DESBLOQUEADO
             holder.card.setCardBackgroundColor(Color.WHITE)
             holder.name.setTextColor(Color.BLACK)
             holder.status.text = "CONQUISTADO!"
@@ -42,15 +46,15 @@ class BadgesAdapter(private val badges: List<BadgeDto>) : RecyclerView.Adapter<B
             holder.icon.alpha = 1.0f
         } else {
             // BLOQUEADO
-            holder.card.setCardBackgroundColor(Color.parseColor("#EEEEEE")) // Cinza claro
+            holder.card.setCardBackgroundColor(Color.parseColor("#EEEEEE"))
             holder.name.setTextColor(Color.GRAY)
             holder.status.text = "BLOQUEADO"
             holder.status.setTextColor(Color.GRAY)
             holder.icon.setColorFilter(Color.GRAY)
-            holder.icon.alpha = 0.5f // Meio transparente
+            holder.icon.alpha = 0.5f
         }
 
-        // Ícone diferente consoante o tipo que puseste na DB
+        // Verifica se iconType é null antes de verificar o valor
         when (badge.iconType) {
             "globe" -> holder.icon.setImageResource(android.R.drawable.ic_dialog_map)
             "plane" -> holder.icon.setImageResource(android.R.drawable.ic_dialog_info)

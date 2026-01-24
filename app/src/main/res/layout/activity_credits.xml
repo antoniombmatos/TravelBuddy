@@ -19,21 +19,24 @@
             android:layout_marginBottom="24dp"/>
 
         <ImageView
-            android:src="@drawable/ic_launcher_foreground"
-            android:layout_width="100dp"
-            android:layout_height="100dp"/>
+            android:id="@+id/imgAluno1"
+            android:layout_width="150dp"
+            android:layout_height="150dp"
+            android:src="@drawable/foto_telmo" />
+
         <TextView
-            android:text="Aluno 1: O Teu Nome (Nº 12345)"
+            android:text="Aluno 1: Telmo Botelho (Nº 23045)"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"/>
 
         <ImageView
-            android:src="@drawable/ic_launcher_foreground"
-            android:layout_width="100dp"
-            android:layout_height="100dp"/>
+            android:id="@+id/imgAluno2"
+            android:layout_width="150dp"
+            android:layout_height="150dp"
+            android:src="@drawable/foto_antonio" />
         <TextView
-            android:text="Aluno 2: Nome Colega (Nº 67890)"
+            android:text="Aluno 2: António Matos (Nº 24991)"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="24dp"/>
