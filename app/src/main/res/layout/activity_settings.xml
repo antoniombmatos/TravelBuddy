@@ -16,7 +16,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Definições"
+            android:text="@string/definicoes"
             android:textSize="32sp"
             android:textStyle="bold"
             android:textColor="@android:color/black"
@@ -27,7 +27,7 @@
             android:id="@+id/btnCredits"
             android:layout_width="match_parent"
             android:layout_height="60dp"
-            android:text="Sobre / Créditos"
+            android:text="@string/about"
             android:textSize="18sp"
             android:layout_marginBottom="16dp"/>
 
@@ -35,7 +35,7 @@
             android:id="@+id/btnLogout"
             android:layout_width="match_parent"
             android:layout_height="60dp"
-            android:text="Terminar Sessão"
+            android:text="@string/logout"
             android:textSize="18sp"
             android:backgroundTint="#D32F2F"
             android:textColor="@color/white"/>

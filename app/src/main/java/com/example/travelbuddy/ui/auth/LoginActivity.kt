@@ -14,10 +14,15 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
+/**
+ * LoginActivity
+ * Gere a autenticação (Login) e o Registo de novos utilizadores.
+ * Interage com a API REST para validar credenciais.
+ */
 class LoginActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityLoginBinding
-    private var isLoginMode = true
+    private var isLoginMode = true // Estado: true = Login, false = Registo
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,6 +38,7 @@ class LoginActivity : AppCompatActivity() {
             val email = binding.etEmail.text.toString().trim()
             val pass = binding.etPassword.text.toString().trim()
 
+            // Validação simples de campos vazios
             if (email.isNotEmpty() && pass.isNotEmpty()) {
                 if (isLoginMode) {
                     performLogin(email, pass)
@@ -44,6 +50,7 @@ class LoginActivity : AppCompatActivity() {
             }
         }
 
+        // Alternar entre modo Login e Registo
         binding.tvRegister.setOnClickListener {
             isLoginMode = !isLoginMode
             updateUI()
@@ -60,6 +67,10 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Efetua o Login via API.
+     * Se bem sucedido, guarda o TOKEN JWT localmente (SharedPreferences).
+     */
     private fun performLogin(email: String, pass: String) {
         val request = LoginRequest(email, pass)
         RetrofitClient.apiService.login(request).enqueue(object : Callback<TokenResponse> {
@@ -67,7 +78,7 @@ class LoginActivity : AppCompatActivity() {
                 if (response.isSuccessful && response.body()?.token != null) {
                     val token = response.body()!!.token
 
-                    // Guardar Token (Importante: Nome igual ao usado nos Badges)
+                    // Persistência local do Token de Sessão
                     getSharedPreferences("SessaoTravelBuddy", Context.MODE_PRIVATE)
                         .edit().putString("TOKEN", token).apply()
 
@@ -84,13 +95,16 @@ class LoginActivity : AppCompatActivity() {
         })
     }
 
+    /**
+     * Regista um novo utilizador na API.
+     */
     private fun performRegister(email: String, pass: String) {
         val request = LoginRequest(email, pass)
         RetrofitClient.apiService.register(request).enqueue(object : Callback<TokenResponse> {
             override fun onResponse(call: Call<TokenResponse>, response: Response<TokenResponse>) {
                 if (response.isSuccessful) {
                     Toast.makeText(this@LoginActivity, "Conta criada! Podes entrar.", Toast.LENGTH_LONG).show()
-                    isLoginMode = true
+                    isLoginMode = true // Volta ao login para o user entrar
                     updateUI()
                     binding.etPassword.setText("")
                 } else {

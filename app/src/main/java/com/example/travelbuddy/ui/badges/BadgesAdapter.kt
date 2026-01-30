@@ -11,6 +11,11 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.travelbuddy.R
 import com.example.travelbuddy.data.remote.model.BadgeDto
 
+/**
+ * BadgesAdapter
+ * Adaptador para a RecyclerView de Medalhas.
+ * Responsável por ligar os dados (BadgeDto) aos elementos visuais (XML).
+ */
 class BadgesAdapter(private val badges: List<BadgeDto>) : RecyclerView.Adapter<BadgesAdapter.BadgeViewHolder>() {
 
     class BadgeViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -29,15 +34,15 @@ class BadgesAdapter(private val badges: List<BadgeDto>) : RecyclerView.Adapter<B
     override fun onBindViewHolder(holder: BadgeViewHolder, position: Int) {
         val badge = badges[position]
 
-        // Usamos "?:" para dizer "Se for null, escreve Texto Vazio"
+        // Preenche texto com valores padrão caso venha null da API
         holder.name.text = badge.name ?: "Medalha"
         holder.desc.text = badge.description ?: "Sem descrição"
 
-        // Usamos a nossa função segura
+        // Verifica estado de desbloqueio
         val unlocked = badge.isUnlockedSafe()
 
         if (unlocked) {
-            // DESBLOQUEADO
+            // Estilo VISUAL para medalha DESBLOQUEADA
             holder.card.setCardBackgroundColor(Color.WHITE)
             holder.name.setTextColor(Color.BLACK)
             holder.status.text = "CONQUISTADO!"
@@ -45,7 +50,7 @@ class BadgesAdapter(private val badges: List<BadgeDto>) : RecyclerView.Adapter<B
             holder.icon.setColorFilter(Color.parseColor("#FFD700")) // Dourado
             holder.icon.alpha = 1.0f
         } else {
-            // BLOQUEADO
+            // Estilo VISUAL para medalha BLOQUEADA
             holder.card.setCardBackgroundColor(Color.parseColor("#EEEEEE"))
             holder.name.setTextColor(Color.GRAY)
             holder.status.text = "BLOQUEADO"
@@ -54,7 +59,7 @@ class BadgesAdapter(private val badges: List<BadgeDto>) : RecyclerView.Adapter<B
             holder.icon.alpha = 0.5f
         }
 
-        // Verifica se iconType é null antes de verificar o valor
+        // Lógica simples para escolher o ícone com base no tipo
         when (badge.iconType) {
             "globe" -> holder.icon.setImageResource(android.R.drawable.ic_dialog_map)
             "plane" -> holder.icon.setImageResource(android.R.drawable.ic_dialog_info)

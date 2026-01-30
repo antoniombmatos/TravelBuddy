@@ -17,5 +17,20 @@
 
     <!-- Countries -->
     <string name="visited">Marcar como visitado</string>
+    <string name="curso_e_cadeira">Engenharia Informática - DAM 2025/26</string>
+    <string name="aluno_1">Aluno 1: Telmo Botelho (Nº 23045)</string>
+    <string name="aluno_2">Aluno 2: António Matos (Nº 24991)</string>
+    <string name="bibliotecas">Bibliotecas Utilizadas:</string>
+    <string name="retrofit">- Retrofit (Square)\n- Google Play Services (Google)\n- Android Jetpack</string>
+    <string name="nome_da_medalha">Nome da Medalha</string>
+    <string name="descricao">Descrição</string>
+    <string name="nivel_do_badge">BLOQUEADO</string>
+    <string name="definicoes">Definições</string>
+    <string name="about">Sobre / Créditos</string>
+    <string name="logout">Terminar Sessão</string>
+    <string name="nome_da_app">TravelBuddy</string>
+    <string name="registo">Não tens conta? Cria uma aqui.</string>
+    <string name="titulo_destinos">Destinos Disponíveis</string>
+    <string name="titulobadges">As tuas Medalhas</string>
 
 </resources>

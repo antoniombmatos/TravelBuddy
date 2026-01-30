@@ -13,35 +13,56 @@ import com.example.travelbuddy.ui.countries.CountriesActivity
 import com.example.travelbuddy.ui.home.MainActivity
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
+/**
+ * SettingsActivity
+ * Ecrã de Definições da aplicação.
+ * Responsabilidades:
+ * 1. Permitir a navegação para o ecrã de Créditos/Sobre.
+ * 2. Efetuar o Logout (Terminar Sessão), limpando os dados locais.
+ */
 class SettingsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
 
-        // Botão Créditos
+        // Configuração dos Botões
+
+        // Botão para ver os créditos (Requisito obrigatório: Identificação dos alunos)
         findViewById<Button>(R.id.btnCredits).setOnClickListener {
             startActivity(Intent(this, CreditsActivity::class.java))
         }
 
-        // Botão Logout
+        // Botão de Logout
         findViewById<Button>(R.id.btnLogout).setOnClickListener {
-            // CORREÇÃO: Usar o mesmo nome de ficheiro que o Login ("SessaoTravelBuddy")
-            val sharedPref = getSharedPreferences("SessaoTravelBuddy", Context.MODE_PRIVATE)
-            with(sharedPref.edit()) {
-                clear() // Apaga token e dados
-                apply()
-            }
-
-            val intent = Intent(this, LoginActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            startActivity(intent)
-            finish()
+            performLogout()
         }
 
         setupBottomNav()
     }
 
+    /**
+     * performLogout
+     * Limpa as SharedPreferences (Token de sessão) e redireciona para o Login.
+     * Usa flags para impedir que o utilizador volte atrás com o botão "Voltar".
+     */
+    private fun performLogout() {
+        val sharedPref = getSharedPreferences("SessaoTravelBuddy", Context.MODE_PRIVATE)
+        with(sharedPref.edit()) {
+            clear() // Apaga todos os dados (Token, email, etc.)
+            apply()
+        }
+
+        val intent = Intent(this, LoginActivity::class.java)
+        // FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TASK limpa a pilha de atividades
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        startActivity(intent)
+        finish()
+    }
+
+    /**
+     * Configuração da Navegação Inferior (BottomNavigation).
+     */
     private fun setupBottomNav() {
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNavigation)
         bottomNav.selectedItemId = R.id.nav_settings

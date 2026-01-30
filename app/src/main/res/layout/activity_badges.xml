@@ -7,7 +7,7 @@
 
     <TextView
         android:id="@+id/tvTitle"
-        android:text="As tuas Medalhas"
+        android:text="@string/titulobadges"
         android:textSize="24sp"
         android:textStyle="bold"
         android:layout_marginBottom="16dp"

@@ -11,7 +11,7 @@
         android:gravity="center_horizontal">
 
         <TextView
-            android:text="Engenharia Informática - DAM 2025/26"
+            android:text="@string/curso_e_cadeira"
             android:textSize="20sp"
             android:textStyle="bold"
             android:layout_width="wrap_content"
@@ -25,7 +25,7 @@
             android:src="@drawable/foto_telmo" />
 
         <TextView
-            android:text="Aluno 1: Telmo Botelho (Nº 23045)"
+            android:text="@string/aluno_1"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"/>
@@ -36,18 +36,18 @@
             android:layout_height="150dp"
             android:src="@drawable/foto_antonio" />
         <TextView
-            android:text="Aluno 2: António Matos (Nº 24991)"
+            android:text="@string/aluno_2"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="24dp"/>
 
         <TextView
-            android:text="Bibliotecas Utilizadas:"
+            android:text="@string/bibliotecas"
             android:textStyle="bold"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"/>
         <TextView
-            android:text="- Retrofit (Square)\n- Google Play Services (Google)\n- Android Jetpack"
+            android:text="@string/retrofit"
             android:gravity="center"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"/>

@@ -11,7 +11,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="TravelBuddy"
+        android:text="@string/nome_da_app"
         android:textSize="32sp"
         android:textStyle="bold"
         android:textColor="@color/green_primary"
@@ -56,7 +56,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="Não tens conta? Cria uma aqui."
+        android:text="@string/registo"
         android:textColor="#2196F3"
         android:textStyle="bold"
         android:textSize="14sp"/>

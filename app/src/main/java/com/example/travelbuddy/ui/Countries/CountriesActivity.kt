@@ -18,6 +18,10 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
+/**
+ * CountriesActivity
+ * Lista os países disponíveis e permite marcar visitas (Check-in).
+ */
 class CountriesActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,15 +30,15 @@ class CountriesActivity : AppCompatActivity() {
 
         val listView = findViewById<ListView>(R.id.countriesListView)
 
-        // 1. Obter Token (com o nome correto do SharedPreferences)
+        // Recuperar Token para autenticação dos pedidos
         val sharedPref = getSharedPreferences("SessaoTravelBuddy", Context.MODE_PRIVATE)
         val token = sharedPref.getString("TOKEN", null)
         val authHeader = if (token != null) "Bearer $token" else null
 
-        // 2. Carregar Lista Inicial
+        // Carregar dados da API
         loadCountries(listView, authHeader)
 
-        // 3. Clique para Visitar
+        // Listener de clique: Realiza Check-in no país selecionado
         listView.setOnItemClickListener { _, _, position, _ ->
             val adapter = listView.adapter as ArrayAdapter<CountryDto>
             val country = adapter.getItem(position)
@@ -43,9 +47,8 @@ class CountriesActivity : AppCompatActivity() {
                 if (country.isVisited == true) {
                     Toast.makeText(this, "Já visitaste ${country.name}!", Toast.LENGTH_SHORT).show()
                 } else {
-                    // Visitar País
                     visitCountry(country.id, "Bearer $token") {
-                        // Sucesso: Recarregar lista para mostrar o ✅
+                        // Callback de sucesso: Recarrega a lista para mostrar o estado atualizado
                         loadCountries(listView, authHeader)
                         Toast.makeText(this, "Check-in em ${country.name}!", Toast.LENGTH_SHORT).show()
                     }
@@ -75,6 +78,7 @@ class CountriesActivity : AppCompatActivity() {
         })
     }
 
+    // ... (restante código visitCountry e setupBottomNav igual ao anterior)
     private fun visitCountry(countryId: Int, token: String, onSuccess: () -> Unit) {
         val body = mapOf("country_id" to countryId)
         RetrofitClient.apiService.visitCountry(token, body).enqueue(object : Callback<Void> {
